@@ -20,6 +20,13 @@ R, S = math.radians, math.sin
 UTC = dt.timezone.utc
 EPOCH = dt.datetime(1970, 1, 1, tzinfo=UTC)
 
+
+# Google Analytics 4 (DRV Staffing account) and Search Console HTML-file verification (same token for every property of this Google account)
+GA4_ID = "G-NKXDRG4PMF"
+GA4_TAG = ('<script async src="https://www.googletagmanager.com/gtag/js?id=' + GA4_ID + '"></script>'
+           "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','" + GA4_ID + "');</script>")
+GSC_VERIFY_FILE = "googlea5fec50d95725a24.html"
+
 def jd(d): return (d - EPOCH).total_seconds() / 86400 + 2440587.5
 def utc(j): return EPOCH + dt.timedelta(days=j - 2440587.5)
 
@@ -98,7 +105,7 @@ def page(path, title, desc, body):
     mid = min(max(dt.date.today().year, Y0), Y1)
     doc = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{t} | {SITE}</title><meta name="description" content="{de}"><link rel="canonical" href="{BASE}{path}">
-<meta property="og:title" content="{t}"><meta property="og:description" content="{de}"><meta property="og:url" content="{BASE}{path}"><style>{CSS}</style></head>
+<meta property="og:title" content="{t}"><meta property="og:description" content="{de}"><meta property="og:url" content="{BASE}{path}">{GA4_TAG}<style>{CSS}</style></head>
 <body><header><a class="brand" href="/">{SITE}</a><nav>{link(ypath(mid), "Full moon dates")}{link(mpath(mid, dt.date.today().month), "This month")}</nav></header>
 <main>{body}</main><footer>Phases are calculated for 12:00 UTC on each date and are approximate; event times are accurate to roughly an hour. Not for navigation or scientific use.</footer></body></html>"""
     p = os.path.join(OUT, path.strip("/"))
@@ -179,6 +186,7 @@ def sitemap():
 
 if __name__ == "__main__":
     shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
+    open(os.path.join(OUT, GSC_VERIFY_FILE), "w").write("google-site-verification: " + GSC_VERIFY_FILE + "\n")
     home()
     for y in range(Y0, Y1 + 1):
         year_page(y)
